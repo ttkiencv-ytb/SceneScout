@@ -1,7 +1,7 @@
 # Ghi chú để đưa SceneScout vào CV và phỏng vấn
 
-File này dành cho bạn, không phải cho người dùng app. Các chỗ **[TODO]** cần điền số liệu thật của bạn; đừng điền
-số ước đoán, nhà tuyển dụng hay hỏi lại chi tiết.
+File này dành cho bạn, không phải cho người dùng app. Số liệu hiệu quả (1 → 5 clip/ngày) là số thật của công ty;
+nếu đổi số, chỉ dùng số đo được, nhà tuyển dụng hay hỏi lại chi tiết.
 
 ## Dòng mô tả dự án (tiếng Anh, dán vào CV)
 
@@ -15,7 +15,8 @@ editable video timeline. *Python, FastAPI, SQLite, vanilla JS, ffmpeg, PyInstall
 - Added pre-export checks (copyright risk, duplicates, low resolution, Creative Commons terms) and a project
   analytics view (coverage, shot length, sources, licenses, AI usage).
 - Generated frame-accurate MP4, FCPXML and Premiere XML timelines from absolute SRT times (no drift over 30+ minutes).
-- **[TODO: kết quả thật — số video đã làm, thời gian tiết kiệm, số người dùng.]**
+- Raised the production team's output from 1 to 5 compilation-footage videos per day (5×) by automating footage
+  search and narration-synced timeline assembly.
 
 Chọn 3–4 gạch đầu dòng hợp với vị trí ứng tuyển:
 
@@ -46,5 +47,5 @@ Chọn 3–4 gạch đầu dòng hợp với vị trí ứng tuyển:
 
 - [ ] Đưa repo lên GitHub (public), ghim lên trang cá nhân, thêm topic: `fastapi`, `llm`, `video-editing`.
 - [ ] Quay GIF 20–30 giây: nạp SRT → chọn ảnh bằng phím 1–5 → mở Thống kê → Xuất. Đặt ở đầu README.
-- [ ] Điền các mục **[TODO]** trong `docs/CASE_STUDY.md` bằng số liệu thật.
+- [x] Điền số liệu thật vào `docs/CASE_STUDY.md` (1 → 5 clip/ngày).
 - [ ] Tạo Release `v3.1.0` để GitHub Actions build sẵn file .dmg / .zip, người xem tải thử được.

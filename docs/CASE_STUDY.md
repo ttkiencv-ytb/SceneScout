@@ -1,15 +1,12 @@
 # Case study: SceneScout
 
-> Fill in the parts marked **[TODO]** with your own numbers before you share this. Everything else describes what
-> the code does today.
-
 ## The problem
 
 Documentary and history channels on YouTube cut a narration of 20–40 minutes into hundreds of 4–8 second shots,
 and each shot needs a picture that matches the sentence being spoken. Doing this by hand means reading the script,
 guessing a search keyword, searching several archives and stock sites, downloading, renaming the file to its
-timecode and keeping track of licenses. **[TODO: how long one video took before, e.g. "about N hours for a 30-minute
-video".]**
+timecode and keeping track of licenses. At the company where I built it, the team that sells compilation-footage
+videos finished **one clip per day**; the slowest steps were finding footage and editing it to match the narration.
 
 ## What I built
 
@@ -53,9 +50,9 @@ export uses, so the checks always describe the files that will be written.
 
 ## Results
 
-- **[TODO: videos produced with it, e.g. "used for N videos on M channels".]**
-- **[TODO: time per video after, e.g. "picking images for a 30-minute video went from X to Y".]**
-- **[TODO: number of people using it, if any.]**
+- **Output went from 1 clip per day to 5 clips per day** with the same team: roughly a fifth of the time per clip.
+- The two bottlenecks it removed were the slowest ones: searching for footage, and placing it in sync with the
+  narration (now an MP4 / FCPXML / Premiere timeline generated from the SRT times).
 - 2,400 lines of Python, 950 lines of JavaScript/CSS, tests for parsing, AI fallback, timeline timing, checks,
   analytics and the API, run on Linux, macOS and Windows in CI.
 
