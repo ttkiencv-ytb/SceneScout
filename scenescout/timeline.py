@@ -85,9 +85,16 @@ def frame_16x9(src, W, H):
     return bg
 
 
-def placeholder(row, W, H):
+PLACEHOLDER_TEXT = {
+    "vi": {"AI": "CẦN ẢNH AI", "ENVATO": "DÙNG ENVATO", "": "CHƯA CÓ ẢNH", "mota": "Mô tả cảnh", "text": "Lời dẫn", "kw": "Từ khóa"},
+    "en": {"AI": "NEEDS AI IMAGE", "ENVATO": "USE ENVATO", "": "NO MEDIA YET", "mota": "Shot description", "text": "Narration", "kw": "Keyword"},
+}
+
+
+def placeholder(row, W, H, lang="vi"):
     flag = row.get("flag") or ""
-    label = {"AI": "CẦN ẢNH AI", "ENVATO": "DÙNG ENVATO"}.get(flag, "CHƯA CÓ ẢNH")
+    T = PLACEHOLDER_TEXT.get(lang, PLACEHOLDER_TEXT["vi"])
+    label = T.get(flag, T[""])
     color = {"AI": (164, 151, 255), "ENVATO": (82, 183, 168)}.get(flag, (227, 168, 59))
     im = Image.new("RGB", (W, H), (32, 35, 39))
     d = ImageDraw.Draw(im)
@@ -97,8 +104,8 @@ def placeholder(row, W, H):
     d.text((int(120 * s), int(250 * s)), f"{(row.get('start') or '')[:8]}  →  {(row.get('end') or '')[:8]}",
            font=_font(int(44 * s)), fill=(163, 157, 146))
     y = int(360 * s)
-    for label_txt, txt, size in (("Mô tả cảnh", row.get("mota") or "", 52), ("Lời dẫn", row.get("text") or row.get("loidan") or "", 40),
-                                 ("Từ khóa", row.get("keyword") or "", 40)):
+    for label_txt, txt, size in ((T["mota"], row.get("mota") or "", 52), (T["text"], row.get("text") or row.get("loidan") or "", 40),
+                                 (T["kw"], row.get("keyword") or "", 40)):
         if not txt:
             continue
         d.text((int(120 * s), y), label_txt.upper(), font=_font(int(28 * s), True), fill=(120, 116, 108))
@@ -155,10 +162,10 @@ def _render_segment(seg, i, tmp, W, H, fps, kenburns, preset):
         try:
             frame = frame_16x9(seg["path"], int(W * scale), int(H * scale))
         except Exception:
-            frame = placeholder(seg["row"], int(W * scale), int(H * scale))
+            frame = placeholder(seg["row"], int(W * scale), int(H * scale), seg.get("lang", "vi"))
             zoom = False
     else:
-        frame = placeholder(seg["row"], W, H)
+        frame = placeholder(seg["row"], W, H, seg.get("lang", "vi"))
     still = Path(tmp) / f"seg_{i:05d}.png"
     frame.save(still)
     if zoom:
@@ -209,7 +216,7 @@ def write_placeholders(plan, outdir, W, H):
         if seg["kind"] == "placeholder":
             pdir.mkdir(exist_ok=True)
             p = pdir / f"{seg['stt']:04d}_placeholder.png"
-            placeholder(seg["row"], W, H).save(p)
+            placeholder(seg["row"], W, H, seg.get("lang", "vi")).save(p)
             seg["path"] = p
             seg["kind"] = "image"
 
@@ -294,6 +301,8 @@ def export_timeline(rows, outdir, name, opts, progress=None):
         shutil.copyfile(audio, target)
         audio = target
     plan = build_plan(rows, outdir, fps, audio_dur)
+    for seg in plan:
+        seg["lang"] = opts.get("lang", "vi")
     made = {}
     if opts.get("mp4"):
         made["mp4"] = str(render_mp4(plan, outdir / "scenescout-timeline.mp4", W, H, fps, opts.get("kenburns", True),

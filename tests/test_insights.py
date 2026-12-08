@@ -87,6 +87,13 @@ def test_api_endpoints():
     assert ov["projects"] >= 1 and ov["shots"] >= 8
 
 
+def test_placeholder_card_follows_ui_language():
+    from scenescout import timeline
+    row = {"stt": 3, "start": "00:00:09", "end": "00:00:15", "flag": "AI", "loidan": "Soldiers waded ashore.", "keyword": "Omaha"}
+    assert timeline.placeholder(row, 640, 360, "en").size == (640, 360)
+    assert timeline.PLACEHOLDER_TEXT["en"]["AI"] == "NEEDS AI IMAGE"
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

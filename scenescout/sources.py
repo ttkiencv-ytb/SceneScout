@@ -46,7 +46,8 @@ def wikimedia(q, kind="image", keys=None, n=10):
         width = w if full == orig else (tw or ii.get("thumbwidth") or 330)
         meta = ii.get("extmetadata", {})
         lic = (meta.get("LicenseShortName") or {}).get("value", "")
-        artist = re.sub(r"<[^>]+>", "", (meta.get("Artist") or {}).get("value", ""))[:120]
+        artist = re.sub(r"<[^>]+>", "", (meta.get("Artist") or {}).get("value", "")).strip()
+        artist = re.sub(r"^(.+?)\1$", r"\1", artist)[:120]  # Commons often repeats the name in a hidden span
         out.append({"id": f"wm:{p.get('pageid')}", "source": "Wikimedia", "kind": "image", "thumb": thumb, "full": full,
                     "page": ii.get("descriptionurl", ""), "title": p.get("title", "").replace("File:", ""),
                     "credit": artist, "license": lic, "w": width})

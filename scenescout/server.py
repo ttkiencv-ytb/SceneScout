@@ -319,7 +319,7 @@ def export(pid: int, body: dict = Body(...)):
     tl = body.get("timeline") or None
     if tl:
         w, h = (s.get("video_res") or "1920x1080").split("x")
-        tl = {**tl, "fps": int(s.get("video_fps", 30)), "width": int(w), "height": int(h)}
+        tl = {**tl, "fps": int(s.get("video_fps", 30)), "width": int(w), "height": int(h), "lang": s.get("ui_lang", "vi")}
         if tl.get("audio"):
             ap = data_dir() / "audio" / Path(tl["audio"]).name
             tl["audio"] = str(ap) if ap.exists() else None
