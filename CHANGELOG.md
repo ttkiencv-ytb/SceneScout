@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.1.0-beta.1 — checks, insights, English
+- **Pre-export checks** in the Export dialog: images from Google, the same file on several shots, low resolution (under 1000 px), NonCommercial / NoDerivatives / unknown licenses, items whose rights must be checked, shots with no media, looping stock videos, unreviewed defaults. Each finding lists the rows; click one to jump there. If something must be fixed the button reads "Export anyway".
+- **Project insights** (button or key **I**): shots, script length, average shot, coverage, narration speed, a clickable timeline strip coloured by status, shot-length histogram, sources, licenses, AI calls per provider and rows that fell back to Quick mode. "Copy summary" puts a short text report on the clipboard.
+- The home screen shows totals across projects and the shared library.
+- **English interface**: VI / EN button in the top bar, also in Settings. Remembered per profile.
+- Image candidates now carry their pixel width where the source reports it.
+- Tests for checks, analytics and the API; GitHub Actions runs the tests on Linux, macOS and Windows on every push.
+
 ## 3.0.0-beta.1 — desktop app
 - SceneScout runs as a real app with its own window and icon on macOS and Windows. No Python, no Terminal.
 - Google, Envato and AI chat links open in the normal browser; an "Open in browser" button is available inside the app.

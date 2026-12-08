@@ -43,12 +43,13 @@ def wikimedia(q, kind="image", keys=None, n=10):
         else:
             tw = next((x for x in (1920, 1280, 960) if w >= x), 0)
             full = re.sub(r"/((?:lossy-)?page1-)?\d+px-", lambda m: "/" + (m.group(1) or "") + f"{tw}px-", thumb, count=1) if tw else thumb
+        width = w if full == orig else (tw or ii.get("thumbwidth") or 330)
         meta = ii.get("extmetadata", {})
         lic = (meta.get("LicenseShortName") or {}).get("value", "")
         artist = re.sub(r"<[^>]+>", "", (meta.get("Artist") or {}).get("value", ""))[:120]
         out.append({"id": f"wm:{p.get('pageid')}", "source": "Wikimedia", "kind": "image", "thumb": thumb, "full": full,
                     "page": ii.get("descriptionurl", ""), "title": p.get("title", "").replace("File:", ""),
-                    "credit": artist, "license": lic})
+                    "credit": artist, "license": lic, "w": width})
     return out
 
 
@@ -73,7 +74,8 @@ def loc(q, kind="image", keys=None, n=10):
         out.append({"id": f"loc:{r.get('pk', '')}", "source": "Library of Congress", "kind": "image",
                     "thumb": thumb, "full": full, "page": (r.get("links") or {}).get("item", ""),
                     "title": (r.get("title") or "")[:160], "credit": r.get("creator") or "Library of Congress",
-                    "license": "Check rights on item page", "fallback": thumb})
+                    "license": "Check rights on item page", "fallback": thumb,
+                    "w": 640})  # LoC "r" (reference) images are about 640 px on the long side
     return out
 
 
@@ -89,7 +91,8 @@ def openverse(q, kind="image", keys=None, n=10):
         return []
     return [{"id": f"ov:{r.get('id')}", "source": "Openverse", "kind": "image", "thumb": r.get("thumbnail") or r["url"],
              "full": r["url"], "page": r.get("foreign_landing_url", ""), "title": r.get("title") or "",
-             "credit": r.get("creator") or "", "license": f"{r.get('license', '')} {r.get('license_version', '')}".strip()}
+             "credit": r.get("creator") or "", "license": f"{r.get('license', '')} {r.get('license_version', '')}".strip(),
+             "w": r.get("width")}
             for r in data.get("results", []) if r.get("url")]
 
 
@@ -115,7 +118,8 @@ def pexels(q, kind="image", keys=None, n=10):
         data = get_json("https://api.pexels.com/v1/search?" + qs({"query": q, "per_page": n}), h)
         return [{"id": f"px:{p['id']}", "source": "Pexels", "kind": "image", "thumb": p["src"]["medium"],
                  "full": p["src"].get("large2x") or p["src"]["original"], "page": p.get("url", ""),
-                 "title": p.get("alt", ""), "credit": p.get("photographer", ""), "license": "Pexels License"}
+                 "title": p.get("alt", ""), "credit": p.get("photographer", ""), "license": "Pexels License",
+                 "w": min(p.get("width") or 1880, 1880)}  # large2x is 940 px at 2x
                 for p in data.get("photos", [])]
     except Exception as e:
         if "429" in str(e):
@@ -145,7 +149,8 @@ def pixabay(q, kind="image", keys=None, n=10):
                                                          "per_page": max(n, 3), "safesearch": "true"}))
         return [{"id": f"pb:{h['id']}", "source": "Pixabay", "kind": "image", "thumb": h.get("webformatURL", ""),
                  "full": h.get("largeImageURL") or h.get("webformatURL", ""), "page": h.get("pageURL", ""),
-                 "title": h.get("tags", ""), "credit": h.get("user", ""), "license": "Pixabay Content License"}
+                 "title": h.get("tags", ""), "credit": h.get("user", ""), "license": "Pixabay Content License",
+                 "w": min(h.get("imageWidth") or 1280, 1280)}  # largeImageURL is at most 1280 px wide
                 for h in data.get("hits", [])]
     except Exception as e:
         if "429" in str(e):
@@ -167,7 +172,8 @@ def unsplash(q, kind="image", keys=None, n=10):
     return [{"id": f"us:{r['id']}", "source": "Unsplash", "kind": "image", "thumb": r["urls"]["small"],
              "full": r["urls"]["regular"], "page": r["links"]["html"], "title": r.get("alt_description") or "",
              "credit": f"Photo by {r['user']['name']} on Unsplash", "license": "Unsplash License",
-             "download_ping": r["links"].get("download_location", "")} for r in data.get("results", [])]
+             "download_ping": r["links"].get("download_location", ""), "w": min(r.get("width") or 1080, 1080)}
+            for r in data.get("results", [])]
 
 
 # ---------------- registry ----------------

@@ -7,7 +7,7 @@ from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from . import APP_NAME, __version__, ai, analyze_quick, db, exporter, jobs, script_io, sources
+from . import APP_NAME, __version__, ai, analyze_quick, db, exporter, insights, jobs, script_io, sources
 from .config import data_dir, resource_path
 
 app = FastAPI(title=APP_NAME, version=__version__, docs_url=None, redoc_url=None)
@@ -285,6 +285,30 @@ def library_file(lid: int):
 def library_stats():
     r = db.q1("SELECT COUNT(*) AS n FROM library")
     return {"items": r["n"] if r else 0}
+
+
+# ---------------- pre-export checks & analytics ----------------
+def _project_or_404(pid):
+    p = db.get_project(pid)
+    if not p:
+        raise HTTPException(404)
+    return p
+
+
+@app.post("/api/projects/{pid}/checks")
+def checks(pid: int, body: dict = Body(default={})):
+    """Duplicates, missing shots, low resolution and risky licenses, before anything is downloaded."""
+    return insights.run_checks(_project_or_404(pid), body.get("defaults"))
+
+
+@app.post("/api/projects/{pid}/stats")
+def stats(pid: int, body: dict = Body(default={})):
+    return insights.project_stats(_project_or_404(pid), body.get("defaults"))
+
+
+@app.get("/api/stats/overview")
+def stats_overview(profile: int = 0):
+    return insights.overview(profile or None)
 
 
 # ---------------- export & jobs ----------------

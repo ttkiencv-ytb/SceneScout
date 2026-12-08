@@ -1,5 +1,8 @@
 # SceneScout
 
+[![Tests](https://github.com/ttkiencv-ytb/SceneScout/actions/workflows/tests.yml/badge.svg)](../../actions/workflows/tests.yml)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+
 **Find the right picture for every line of your script.**
 
 SceneScout reads a narration script (SRT), splits it into 4–8 second shots, writes a shot description and search keywords for each one, searches photo archives and stock libraries, and lets an editor pick one image per shot with the keyboard. One click exports every file named by its timecode, ready to drop on the timeline.
@@ -7,6 +10,10 @@ SceneScout reads a narration script (SRT), splits it into 4–8 second shots, wr
 Built for documentary and history channels; works for any narrated video.
 
 ![Editor](docs/screenshot-editor.png)
+
+| Pre-export checks | Project insights |
+|---|---|
+| ![Checks before export](docs/screenshot-checks.jpg) | ![Project insights](docs/screenshot-insights.jpg) |
 
 ## What it does
 
@@ -18,6 +25,9 @@ Built for documentary and history channels; works for any narrated video.
 | **Fast picking** | Five candidates per shot, keyboard 1–5 to pick and move on, a sensible default that avoids repeating the previous shot's image. |
 | **Exports** | `0012_00-01-23.jpg` style names, a list of shots that need AI art or Envato footage, `credits.csv` with source and license for every file, and a manifest. |
 | **Builds the timeline** | One MP4 with every shot at its SRT time (drop it in CapCut or any editor at 0:00), plus FCPXML for DaVinci Resolve / Final Cut and XML for Premiere Pro. Optional voice-over, gentle zoom, blurred 16:9 fill, and labelled placeholders for missing shots. |
+| **Checks before export** | Flags images from Google (usually copyrighted), the same file on several shots, low-resolution images, NonCommercial / NoDerivatives licenses, items whose rights must be checked, and shots with nothing to show. Click a row number to jump to it. |
+| **Insights** | Coverage, shot-length distribution, sources and licenses of the chosen media, AI calls per provider, and a clickable timeline strip of the whole video (press **I**). |
+| **Two languages** | Vietnamese and English interface; switch with the VI / EN button or in Settings. |
 | **Remembers** | Projects save automatically. Several people can share one computer with separate profiles. Everything you export goes into a shared library you can reuse in later videos. |
 
 ## AI providers
@@ -59,7 +69,7 @@ The app opens in its own window. Google, Envato and the AI chat sites open in yo
 Requires Python 3.9+. Video export uses ffmpeg, installed automatically with the requirements.
 
 ```bash
-git clone https://github.com/<your-account>/SceneScout.git
+git clone https://github.com/ttkiencv-ytb/SceneScout.git
 cd SceneScout
 pip install -r requirements.txt
 python run.py
@@ -82,6 +92,7 @@ On macOS, if the `.command` file is blocked, run once in Terminal: `xattr -dr co
 | Ctrl+V | paste an image or image link into the current shot |
 | A / E | mark "needs AI image" / "use Envato" |
 | R | edit keyword |
+| I | project insights |
 
 ## Where data lives
 
@@ -95,10 +106,11 @@ On macOS, if the `.command` file is blocked, run once in Terminal: `xattr -dr co
 - [x] 2.0 alpha: profiles, projects, built-in analysis with multi-provider AI, modular sources, shared library
 - [x] Timeline export: MP4 aligned to the SRT, FCPXML (DaVinci Resolve / Final Cut), XML (Premiere Pro)
 - [ ] CapCut project export (experimental)
-- [ ] On-screen text cards, pre-export checks (duplicates, low resolution, risky sources)
+- [x] Pre-export checks (duplicates, low resolution, risky sources) and project insights
+- [ ] On-screen text cards
 - [x] Desktop apps for macOS and Windows built by GitHub Actions
 - [ ] Signed and notarized builds (no security prompts on first launch)
-- [ ] English interface
+- [x] English interface
 - [ ] Shot-list import from a visual brief
 
 ## Building the apps
@@ -115,10 +127,14 @@ pyinstaller SceneScout.spec --noconfirm     # -> dist/SceneScout.app or dist/Sce
 ## Development
 
 ```bash
-python -m pytest -q        # or: python tests/test_core.py
+pip install -r requirements.txt -r requirements-dev.txt
+python -m pytest -q
 ```
 
-Project layout: `scenescout/` (server, analysis, sources, export), `scenescout/static/` (UI, no build step), `tests/`.
+Tests run on Linux, macOS and Windows on every push ([`tests.yml`](.github/workflows/tests.yml)).
+
+Project layout: `scenescout/` (server, analysis, sources, checks and insights, export), `scenescout/static/` (UI, no build step), `tests/`.
+How the pieces fit together and why: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). The story behind the project: [docs/CASE_STUDY.md](docs/CASE_STUDY.md).
 
 ## License
 
