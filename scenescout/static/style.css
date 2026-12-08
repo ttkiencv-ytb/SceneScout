@@ -100,7 +100,7 @@ h2{font-size:22px;margin:0 0 4px} h3{font-size:16px;margin:22px 0 8px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#17191c;border:1px solid var(--line);padding:10px 16px;border-radius:8px;z-index:80;display:none;max-width:90vw}
 .tip{background:#23272b;border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:8px;padding:10px 12px;font-size:13px;color:var(--muted)}
 /* insights & checks */
-.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:14px 0 6px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin:14px 0 6px}
 .kpi{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
 .kpi .v{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
 .kpi .l{color:var(--muted);font-size:12px;margin-top:4px}

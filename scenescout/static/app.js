@@ -66,7 +66,7 @@ const isTyping = el => el && ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName
 const fileToDataURL = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
 const fmtDate = t => new Date(t * 1000).toLocaleString(S.lang === "en" ? "en-GB" : "vi-VN", { dateStyle: "short", timeStyle: "short" });
 const fmtDur = s => { s = Math.round(s || 0); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0"); };
-const fmtNum = n => Number(n || 0).toLocaleString(S.lang === "en" ? "en-US" : "vi-VN");
+const fmtNum = (n, digits = 0) => Number(n || 0).toLocaleString(S.lang === "en" ? "en-US" : "vi-VN", { maximumFractionDigits: digits, minimumFractionDigits: 0 });
 function header(mode) {
   const ed = mode === "editor";
   $("#chips").classList.toggle("hidden", !ed);
@@ -313,10 +313,11 @@ const hasStockKeys = () => Object.values(S.settings.source_keys || {}).some(Bool
 
 function computeChoices() {
   const used = new Set();
+  // Hand-picked media anywhere in the project is off limits for defaults, not only picks above this row.
+  for (const r of S.rows) if (r.sel && !r.flag) used.add(r.sel.full);
   for (const r of S.rows) {
     r._def = null;
-    if (r.flag) continue;
-    if (r.sel) { used.add(r.sel.full); continue; }
+    if (r.flag || r.sel) continue;
     const pool = [...(r.cands.history || []), ...(r.cands.stock_image || []), ...(r.cands.manual || [])];
     r._def = pool.find(c => !used.has(c.full)) || pool[0] || null;
     if (r._def) used.add(r._def.full);
@@ -562,15 +563,15 @@ async function showStats() {
   d.innerHTML = `<h3>${L("Thống kê dự án", "Project insights")} · ${esc(S.project.name)}</h3>
     <div class="kpis">
       ${kpi(fmtNum(st.shots), L("cảnh", "shots"))}${kpi(fmtDur(st.duration), L("thời lượng kịch bản", "script length"))}
-      ${kpi(st.shot_length.avg.toFixed(1) + "s", L("độ dài cảnh trung bình", "average shot"))}${kpi(st.coverage + "%", L("cảnh đã có ảnh/video", "shots with media"), st.coverage >= 90 ? "good" : st.coverage >= 60 ? "" : "bad")}
-      ${kpi(fmtNum(st.wpm), L("từ/phút giọng đọc", "narration words/min"))}${kpi(fmtNum(st.reused), L("ảnh dùng lại từ video trước", "reused from earlier videos"))}
+      ${kpi(fmtNum(st.shot_length.avg, 1) + "s", L("độ dài cảnh trung bình", "average shot"))}${kpi(fmtNum(st.coverage, 1) + "%", L("cảnh đã có ảnh/video", "shots with media"), st.coverage >= 90 ? "good" : st.coverage >= 60 ? "" : "bad")}
+      ${kpi(fmtNum(st.wpm, 0), L("từ/phút giọng đọc", "narration words/min"))}${kpi(fmtNum(st.reused), L("ảnh dùng lại từ video trước", "reused from earlier videos"))}
     </div>
     <h4>${L("Dòng thời gian", "Timeline")}</h4>
     <div class="tstrip">${strip}</div>
     <div class="legend">${Object.keys(STATUS).map(k => `<span><i class="s-${k}"></i>${esc(L(...STATUS[k]))} ${st.status[k]} · ${fmtDur(st.status_seconds[k])}</span>`).join("")}</div>
     <div class="grid2 stats">
       <div><h4>${L("Độ dài cảnh", "Shot length")}</h4>${hbars(st.shot_length.buckets.map(b => [b.label, b.count]))}
-        <p class="muted tiny">${L("Trung vị", "Median")} ${st.shot_length.median}s · min ${st.shot_length.min}s · max ${st.shot_length.max}s</p></div>
+        <p class="muted tiny">${L("Trung vị", "Median")} ${fmtNum(st.shot_length.median, 1)}s · min ${fmtNum(st.shot_length.min, 1)}s · max ${fmtNum(st.shot_length.max, 1)}s</p></div>
       <div><h4>${L("Nguồn ảnh", "Media sources")}</h4>${st.sources.length ? hbars(st.sources.map(([k, n]) => [k, n, srcLabel(k)])) : `<p class="muted tiny">${L("Chưa có ảnh nào được chọn.", "No media chosen yet.")}</p>`}
         ${st.kinds.length ? `<p class="muted tiny">${st.kinds.map(([k, n]) => `${n} ${k === "video" ? "video" : L("ảnh", "images")}`).join(" · ")}</p>` : ""}</div>
       <div><h4>${L("Giấy phép", "Licenses")}</h4>${st.licenses.length ? hbars(st.licenses.map(([k, n]) => [k, n, L(...(LIC[k] || [k, k]))]), k => "r-" + (LIC_RISK[k] || "info")) : `<p class="muted tiny">—</p>`}</div>
